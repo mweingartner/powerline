@@ -1,0 +1,63 @@
+name: Powerline
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: 2.9.3
+    CURRENT_PROJECT_VERSION: 23
+targets:
+  Powerline:
+    type: application
+    platform: macOS
+    sources:
+      - path: Powerline
+        excludes: ["Powerline.icon"]
+      - path: Integration/powerline_metrics.py
+        buildPhase: resources
+      - path: Powerline/Powerline.icon
+        type: file
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mweingar.Powerline
+        INFOPLIST_KEY_CFBundleDisplayName: Powerline
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        ASSETCATALOG_COMPILER_APPICON_NAME: Powerline
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+  PowerlineTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: Powerline
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mweingar.PowerlineTests
+  PowerlineUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UITests]
+    dependencies:
+      - target: Powerline
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mweingar.PowerlineUITests
+        TEST_TARGET_NAME: Powerline
+schemes:
+  Powerline:
+    build:
+      targets:
+        Powerline: all
+    test:
+      targets: [PowerlineTests, PowerlineUITests]
+      gatherCoverageData: true

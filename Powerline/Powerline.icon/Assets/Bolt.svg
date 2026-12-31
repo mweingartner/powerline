@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="electric" x1="0" x2="0.15" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".45" stop-color="#e1fff9"/><stop offset="1" stop-color="#73ffd6"/></linearGradient></defs>
+<path fill="url(#electric)" d="M587 187C611 158 653 181 643 217L576 437H694C730 437 746 479 723 507L437 837C413 866 371 843 381 807L448 587H330C294 587 278 545 301 517Z"/>
+</svg>

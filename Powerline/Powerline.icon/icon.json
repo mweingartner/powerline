@@ -1,0 +1,16 @@
+{
+  "fill": {"automatic-gradient":"extended-srgb:0.02353,0.16078,0.25882,1.00000"},
+  "groups": [
+    {
+      "layers":[{"image-name":"Trace.svg","name":"Power line"}],
+      "shadow":{"kind":"neutral","opacity":0.45},
+      "translucency":{"enabled":true,"value":0.5}
+    },
+    {
+      "layers":[{"image-name":"Bolt.svg","name":"Bolt"}],
+      "shadow":{"kind":"neutral","opacity":0.55},
+      "translucency":{"enabled":true,"value":0.32}
+    }
+  ],
+  "supported-platforms":{"squares":["macOS"]}
+}
