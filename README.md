@@ -2,7 +2,15 @@
 
 Powerline is a native macOS app for following power from the charger to the battery and the rest of the Mac. See how much power apps use, when the fans spin up, and how a build or a local AI model changes CPU load, GPU memory, temperature and battery life.
 
-**macOS 26 or later** · **SwiftUI** · [Build and run](#build-and-run) · [User guide](Documentation/Guide.md) · [MIT license](LICENSE)
+**[Download Powerline 2.9.3 for macOS](https://github.com/mweingartner/powerline/releases/download/v2.9.3/Powerline-2.9.3.dmg)** · [Release notes and checksum](https://github.com/mweingartner/powerline/releases/tag/v2.9.3) · [Build from source](#build-and-run) · [User guide](Documentation/Guide.md) · [MIT license](LICENSE)
+
+Requires **macOS 26 or later**. The universal app includes Apple silicon and Intel binaries. Powerline is signed with Developer ID and notarized by Apple.
+
+## Install
+
+1. Quit any running copy of Powerline and open the downloaded **Powerline-2.9.3.dmg**.
+2. Drag **Powerline** to **Applications**, then eject the disk image.
+3. Open **Powerline** from Applications. To keep it in the menu bar, open **Settings → Menu Bar**.
 
 ![Powerline Overview showing a charging battery, a split power flow, temperatures, fan speeds, GPU memory, a 15-minute chart and the five highest-power apps](Documentation/Overview.png)
 
@@ -27,7 +35,7 @@ xcodebuild -project Powerline.xcodeproj -scheme Powerline \
 open .build/Release/Build/Products/Release/Powerline.app
 ```
 
-For everyday use, quit the development copy and drag the built **Powerline.app** into **Applications**. Launch it there before enabling **Launch at login**. The project uses local ad hoc signing. Monitoring works without an administrator password.
+For everyday use, quit the development copy and drag the built **Powerline.app** into **Applications**. Launch it there before enabling **Launch at login**. Local builds use ad hoc signing by default. Monitoring works without an administrator password.
 
 ## Explore the Mac
 
