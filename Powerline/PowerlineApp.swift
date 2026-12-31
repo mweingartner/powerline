@@ -21,7 +21,7 @@ struct PowerlineApp: App {
         .commands {
             SidebarCommands()
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…", action: delegate.updates.checkNow)
+                Button(delegate.updates.actionTitle, action: delegate.updates.checkNow)
                     .disabled(!delegate.updates.canCheckNow)
             }
             CommandGroup(replacing: .newItem) {
@@ -97,7 +97,7 @@ private extension Monitor {
         }
     }
     var canExport: Bool {
-        page != .recordings || (sessions.selected != nil && !sessions.recording && sessions.exporting == nil)
+        page != .recordings || sessions.canExport
     }
 }
 
@@ -124,7 +124,7 @@ struct Dashboard: View {
                         }
                     }.lineLimit(1).minimumScaleFactor(0.8)
                     Divider()
-                    if updates.availableVersion != nil {
+                    if updates.hasUpdate {
                         Button(updates.actionTitle, systemImage: "arrow.down.circle.fill", action: updates.checkNow)
                             .buttonStyle(.borderless)
                             .disabled(!updates.canCheckNow)
@@ -293,6 +293,10 @@ struct Preferences: View {
                     get: { updates.automatic }, set: updates.setAutomatic
                 )).disabled(!updates.ready)
                     .accessibilityIdentifier("automaticUpdateChecks")
+                Toggle("Download and install updates in the background", isOn: Binding(
+                    get: { updates.installAutomatically }, set: updates.setInstallAutomatically
+                )).disabled(!updates.ready || !updates.automatic)
+                    .accessibilityIdentifier("automaticUpdateInstallation")
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Powerline \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
@@ -308,10 +312,19 @@ struct Preferences: View {
                 }
                 if let issue = updates.startupError {
                     Text(issue).font(.callout).foregroundStyle(.orange)
+                } else if updates.hasStagedInstall && !updates.installAutomatically {
+                    Text("A downloaded update will install when Powerline quits.").font(.callout).foregroundStyle(.secondary)
+                } else if updates.installAutomatically {
+                    Text(updates.sessionActive
+                         ? "Background updates will resume when recording and export finish."
+                         : "Powerline checks GitHub daily and restarts to install updates when no recording or movie export is in progress.")
+                        .font(.callout).foregroundStyle(.secondary)
                 } else if updates.sessionActive {
                     Text("Finish recording or exporting before updating.").font(.callout).foregroundStyle(.secondary)
                 } else {
-                    Text("Automatic checks look for new releases on GitHub daily. You choose when to download and install.")
+                    Text(updates.automatic
+                         ? "Powerline checks GitHub daily. You choose when to download and install."
+                         : "Check for updates manually, or turn on automatic checks to enable background installation.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -413,7 +426,7 @@ struct QuickView: View {
                 }.buttonStyle(.plain).accessibilityIdentifier("openBatterySettings")
             }
             Divider()
-            if updates.availableVersion != nil {
+            if updates.hasUpdate {
                 Button(updates.actionTitle, systemImage: "arrow.down.circle.fill") {
                     dismiss()
                     updates.checkNow()
@@ -425,7 +438,7 @@ struct QuickView: View {
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("openPowerline")
                 Spacer()
-                if updates.availableVersion == nil {
+                if !updates.hasUpdate {
                     Button("Check for Updates…", systemImage: "arrow.down.circle") {
                         dismiss()
                         updates.checkNow()

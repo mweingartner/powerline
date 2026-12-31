@@ -62,10 +62,11 @@ Powerline 2.10.0 introduces in-app updates. If you have an earlier version, quit
 
 - **Check now** from **Powerline → Check for Updates…**, the download arrow in the menu bar summary or **Settings → Software Update**.
 - **Review a release** in the update window. You can install it, skip that version or ask for a reminder. The app verifies the download, installs it and relaunches. If a macOS permission prompt appears, review the app and destination before approving it.
-- **Keep working** while monitoring from the menu bar. A scheduled update appears in the summary and dashboard sidebar. Finish recording or exporting a movie before restarting to update.
+- **Install automatically** by enabling **Download and install updates in the background** in **Settings → Software Update**. This requires automatic checks. Powerline downloads eligible updates, verifies them and restarts itself, including when running in the menu bar. Some updates may still need authorization.
+- **Keep recording or exporting** without interruption. Powerline defers scheduled checks and new automatic downloads during session work. A download already in progress may finish. Installation waits for the final recording sample and any movie export to finish. If you turn off background installation while an update is staged, the prepared update can still install on your next normal quit.
 - **Turn off daily checks** in **Settings → Software Update**. Manual checks remain available. If the Mac is offline or verification fails, leave the installed copy in place and try again later.
 
-Powerline uses [Sparkle](https://sparkle-project.org/) to check the signed feed on the latest stable GitHub release. Sparkle validates the feed for Powerline and verifies the disk image signature before extracting the app. Automatic checks are enabled by default. Downloads and installation require your choice.
+Powerline uses [Sparkle](https://sparkle-project.org/) to check the signed feed on the latest stable GitHub release. Sparkle validates the feed for Powerline and verifies the disk image signature before extracting the app. Daily checks are on by default. Automatic installation is off by default.
 
 ## Reading the numbers
 

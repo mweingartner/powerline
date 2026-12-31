@@ -18,7 +18,7 @@
     <true/>
     <key>SUScheduledCheckInterval</key>
     <integer>86400</integer>
-    <key>SUAllowsAutomaticUpdates</key>
+    <key>SUAutomaticallyUpdate</key>
     <false/>
     <key>SUSendProfileInfo</key>
     <false/>

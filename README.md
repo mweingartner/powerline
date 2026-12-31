@@ -2,17 +2,19 @@
 
 Powerline is a native macOS app for following power from the charger to the battery and the rest of the Mac. See how much power apps use, when the fans spin up, and how a build or a local AI model changes CPU load, GPU memory, temperature and battery life.
 
-**[Download Powerline 2.10.0 for macOS](https://github.com/mweingartner/powerline/releases/download/v2.10.0/Powerline-2.10.0.dmg)** · [Release notes and checksum](https://github.com/mweingartner/powerline/releases/tag/v2.10.0) · [Build from source](#build-and-run) · [User guide](Documentation/Guide.md) · [MIT license](LICENSE)
+**[Download Powerline 2.10.1 for macOS](https://github.com/mweingartner/powerline/releases/download/v2.10.1/Powerline-2.10.1.dmg)** · [Release notes and checksum](https://github.com/mweingartner/powerline/releases/tag/v2.10.1) · [Build from source](#build-and-run) · [User guide](Documentation/Guide.md) · [MIT license](LICENSE)
 
 Requires **macOS 26 or later**. The universal app includes Apple silicon and Intel binaries. Powerline is signed with Developer ID and notarized by Apple.
 
 ## Install
 
-1. Quit any running copy of Powerline and open the downloaded **Powerline-2.10.0.dmg**.
+1. Quit any running copy of Powerline and open the downloaded **Powerline-2.10.1.dmg**.
 2. Drag **Powerline** to **Applications**, then eject the disk image.
 3. Open **Powerline** from Applications. To keep it in the menu bar, open **Settings → Menu Bar**.
 
-**Updating from 2.9.3 or earlier?** Install this version manually once. Starting with 2.10.0, Powerline checks GitHub daily. Choose **Powerline → Check for Updates…** to check now, or manage automatic checks in **Settings → Software Update**. [How updates work](Documentation/Guide.md#software-updates)
+**Updating from 2.9.3 or earlier?** Install this version manually once. On 2.10.0 or later, choose **Powerline → Check for Updates…**.
+
+Powerline checks GitHub daily. To let it download and install new versions automatically, turn on **Settings → Software Update → Download and install updates in the background**. This option starts off. Powerline waits for recordings and movie exports to finish before restarting. [How updates work](Documentation/Guide.md#software-updates)
 
 ![Powerline Overview showing a charging battery, a split power flow, temperatures, fan speeds, GPU memory, a 15-minute chart and the five highest-power apps](Documentation/Overview.png)
 
@@ -20,7 +22,7 @@ Requires **macOS 26 or later**. The universal app includes Apple silicon and Int
 
 ## Build and run
 
-Use a Mac running macOS 26 or later and a recent Xcode with the macOS 26 SDK or newer. Powerline 2.10.0 was built and tested on Apple silicon with Xcode 27.3. The Xcode project and shared scheme are included. Xcode fetches [Sparkle](https://sparkle-project.org/) through Swift Package Manager the first time you build. The [Sparkle license](Powerline/Sparkle-LICENSE.txt) is included in the app.
+Use a Mac running macOS 26 or later and a recent Xcode with the macOS 26 SDK or newer. Powerline 2.10.1 was built and tested on Apple silicon with Xcode 27.3. The Xcode project and shared scheme are included. Xcode fetches [Sparkle](https://sparkle-project.org/) through Swift Package Manager the first time you build. The [Sparkle license](Powerline/Sparkle-LICENSE.txt) is included in the app.
 
 ```sh
 git clone https://github.com/mweingartner/powerline.git
@@ -91,7 +93,7 @@ Powerline checks **Ollama** on port `11434` and **LM Studio** on port `1234` by 
 
 ## Privacy and system controls
 
-Update checks contact GitHub for a signed release feed. Powerline sends no sensor readings, model details or recordings with these requests. You decide when to download and install an update.
+Update checks contact GitHub for a signed release feed. Powerline sends no sensor readings, model details or recordings with these requests. You can review each update or opt in to background installation.
 
 Powerline runs outside App Sandbox to read system and process counters. It keeps its data in `~/Library/Application Support/Powerline/`. Power and model history roll off after seven days. Saved sessions remain until you delete them.
 

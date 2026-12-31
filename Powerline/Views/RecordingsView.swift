@@ -259,7 +259,7 @@ private struct SessionPlayer: View {
                     .accessibilityIdentifier("stopSession")
             } else {
                 Button("Export Movie…", systemImage: "film") { playing = false; library.export() }
-                    .disabled(library.exporting != nil).accessibilityIdentifier("saveMovie")
+                    .disabled(!library.canExport).accessibilityIdentifier("saveMovie")
                 SessionActions(library: library, item: session.info)
             }
         }

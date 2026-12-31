@@ -9,6 +9,8 @@ import UniformTypeIdentifiers
     private(set) var stopping = false
     private(set) var loading = false
     private(set) var exporting: UUID?
+    private var choosingExportLocation = false
+    private(set) var restartingForUpdate = false
     private(set) var progress: Double = 0
     private(set) var exported: URL?
     private(set) var unreadable = 0
@@ -21,8 +23,29 @@ import UniformTypeIdentifiers
     @ObservationIgnored private var started = false
     @ObservationIgnored private let recorder: SessionRecorder
     @ObservationIgnored private let files: SessionFiles
-    var busy: Bool { loading || stopping }
+    var busy: Bool { loading || stopping || restartingForUpdate }
     var recording: Bool { live != nil }
+    var hasSessionWork: Bool { recording || stopping || choosingExportLocation || exporting != nil }
+    var canExport: Bool { selected != nil && !hasSessionWork && !restartingForUpdate }
+
+    // Recheck on every transition. A recording can end while a movie is still encoding.
+    func whenIdle(_ action: @escaping @MainActor () -> Void) {
+        guard hasSessionWork else { action(); return }
+        _ = withObservationTracking {
+            hasSessionWork
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.whenIdle(action) }
+        }
+    }
+
+    // Reserve the gap between Sparkle requesting a relaunch and AppKit actually quitting.
+    func beginUpdateRestart() -> Bool {
+        guard !hasSessionWork else { return false }
+        restartingForUpdate = true
+        return true
+    }
+
+    func cancelUpdateRestart() { restartingForUpdate = false }
 
     func automaticRates() async -> AutomaticRates? {
         guard recording else { return nil }
@@ -146,7 +169,9 @@ import UniformTypeIdentifiers
     }
 
     func export() {
-        guard let selected, !recording, exporting == nil else { return }
+        guard canExport, let selected else { return }
+        choosingExportLocation = true
+        defer { choosingExportLocation = false }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.quickTimeMovie]
         panel.canCreateDirectories = true
@@ -166,7 +191,7 @@ import UniformTypeIdentifiers
     }
 
     func export(_ session: Recording, to url: URL, fahrenheit: Bool, includeModels: Bool = true) {
-        guard exporting == nil else { return }
+        guard exporting == nil, !restartingForUpdate else { return }
         progress = 0
         exported = nil
         exporting = session.info.id
