@@ -1,10 +1,10 @@
 # Powerline user guide
 
-[Powerline home](../README.md) · [Install and run](../README.md#build-and-run) · [Source and tests](#building-and-testing)
+[Powerline home](../README.md) · [Install and run](../README.md#install) · [Source and tests](#building-and-testing)
 
 ## Contents
 
-- [Navigation and shortcuts](#finding-a-reading) · [Battery menu](#replace-the-battery-menu) · [Launch at login](#launch-at-login)
+- [Navigation and shortcuts](#finding-a-reading) · [Battery menu](#replace-the-battery-menu) · [Launch at login](#launch-at-login) · [Software updates](#software-updates)
 - [Interpreting readings](#reading-the-numbers) · [Temperature](#temperature) · [Fan speed](#fan-speed) · [Charging example](#charging-example)
 - [Processors](#processors) · [Stopping apps and processes](#stopping-apps-and-processes) · [System memory](#memory) · [GPU memory](#gpu-memory)
 - [Local models](#local-models) · [Live inference](#live-inference) · [Model history](#model-history) · [GPU wired memory](#gpu-wired-memory) · [Model size estimates](#local-model-estimate)
@@ -55,6 +55,17 @@ With replacement off, **Show a separate Powerline menu** controls the standalone
 ### Launch at login
 
 **Powerline → Settings → Startup → Launch at login** works independently of Battery replacement. Leave it off to launch Powerline manually. Switching it on uses [Apple’s login-item service](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp). If macOS requests approval, click **Open Login Items…** to allow Powerline.
+
+## Software updates
+
+Powerline 2.10.0 introduces in-app updates. If you have an earlier version, quit it and [install the latest release](https://github.com/mweingartner/powerline/releases/latest) in Applications once. Eject the disk image and open the installed copy.
+
+- **Check now** from **Powerline → Check for Updates…**, the download arrow in the menu bar summary or **Settings → Software Update**.
+- **Review a release** in the update window. You can install it, skip that version or ask for a reminder. The app verifies the download, installs it and relaunches. If a macOS permission prompt appears, review the app and destination before approving it.
+- **Keep working** while monitoring from the menu bar. A scheduled update appears in the summary and dashboard sidebar. Finish recording or exporting a movie before restarting to update.
+- **Turn off daily checks** in **Settings → Software Update**. Manual checks remain available. If the Mac is offline or verification fails, leave the installed copy in place and try again later.
+
+Powerline uses [Sparkle](https://sparkle-project.org/) to check the signed feed on the latest stable GitHub release. Sparkle validates the feed for Powerline and verifies the disk image signature before extracting the app. Automatic checks are enabled by default. Downloads and installation require your choice.
 
 ## Reading the numbers
 
@@ -260,7 +271,7 @@ The single-sequence estimate adds raw weights (parameters × bits ÷ 8), full at
 
 ## Storage and privacy
 
-The only network requests are read-only loopback checks of enabled model servers. Monitoring changes no charging or sleep settings and needs no privileged helper. An explicit Energy Mode selection uses the built-in pmset command for the selected power source. It runs outside App Sandbox to read process counters and System Information. It keeps the latest 15 minutes at sampling resolution in memory. It writes power, temperature, fan, system memory, GPU utilization and GPU memory readings about every 30 seconds, at segment starts, at observed fan, pressure and GPU limit changes and for intermediate peaks to `~/Library/Application Support/Powerline/History`. The app displays a rolling seven days and removes older daily files as it records. App names, PIDs, file paths and serial numbers are excluded from these files. An explicit App Usage export includes names and PIDs.
+Powerline checks enabled model servers over loopback. Software Update uses HTTPS to fetch the release feed and selected downloads from GitHub and its asset hosts. The requests include standard network information such as your IP address and the app version. System profiling is disabled. The updater sends no power readings, app lists, model names or session data. Monitoring changes no charging or sleep settings and needs no privileged helper. An explicit Energy Mode selection uses the built-in pmset command for the selected power source. It runs outside App Sandbox to read process counters and System Information. It keeps the latest 15 minutes at sampling resolution in memory. It writes power, temperature, fan, system memory, GPU utilization and GPU memory readings about every 30 seconds, at segment starts, at observed fan, pressure and GPU limit changes and for intermediate peaks to `~/Library/Application Support/Powerline/History`. The app displays a rolling seven days and removes older daily files as it records. App names, PIDs, file paths and serial numbers are excluded from these files. An explicit App Usage export includes names and PIDs.
 
 **Record model history** in Settings is on by default. The separate `~/Library/Application Support/Powerline/ModelHistory` archive stores timestamps, model and instance identifiers, server names, event types, GPU byte counts and reading sources. It saves observed changes, including short peaks, with checkpoints about every 30 seconds during steady use. It follows the same rolling seven-day window and daily file cleanup as the power archive. No tokens, prompts, responses, process IDs or other model metadata are stored. Model names and instance IDs stay out of the CSV exports. Turning off recording stops new model records and leaves existing history available until it ages out. Pause Monitoring suspends both power and model checks.
 

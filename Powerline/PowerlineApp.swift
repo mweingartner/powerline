@@ -8,7 +8,7 @@ struct PowerlineApp: App {
 
     var body: some Scene {
         Window("Powerline", id: "main") {
-            Dashboard(monitor: monitor)
+            Dashboard(monitor: monitor, updates: delegate.updates)
                 .onAppear { monitor.menu.dashboardOpen = true }
                 .onDisappear { monitor.menu.dashboardOpen = false }
                 .task { monitor.start() }
@@ -20,6 +20,10 @@ struct PowerlineApp: App {
         .onChange(of: delegate.reopenRequest) { openDashboard() }
         .commands {
             SidebarCommands()
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…", action: delegate.updates.checkNow)
+                    .disabled(!delegate.updates.canCheckNow)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("Show Powerline") { openDashboard() }.keyboardShortcut("0")
                 Button(monitor.exportTitle) { monitor.export() }
@@ -43,7 +47,7 @@ struct PowerlineApp: App {
             }
         }
         MenuBarExtra(isInserted: Binding(get: { monitor.menu.inserted }, set: monitor.menu.setVisible)) {
-            QuickView(monitor: monitor)
+            QuickView(monitor: monitor, updates: delegate.updates)
         } label: {
             let reading = monitor.menu.reading.label(for: monitor.power)
             let activity = monitor.sessions.recording ? "record.circle.fill" : monitor.paused ? "pause.circle" : nil
@@ -70,7 +74,7 @@ struct PowerlineApp: App {
             .task { monitor.start() }
         }.menuBarExtraStyle(.window)
         Settings {
-            Preferences(monitor: monitor)
+            Preferences(monitor: monitor, updates: delegate.updates)
                 .onAppear { monitor.menu.settingsOpen = true }
                 .onDisappear { monitor.menu.settingsOpen = false }
         }
@@ -99,6 +103,7 @@ private extension Monitor {
 
 struct Dashboard: View {
     @Bindable var monitor: Monitor
+    let updates: SoftwareUpdates
     @State private var visibility = NavigationSplitViewVisibility.all
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
@@ -119,6 +124,12 @@ struct Dashboard: View {
                         }
                     }.lineLimit(1).minimumScaleFactor(0.8)
                     Divider()
+                    if updates.availableVersion != nil {
+                        Button(updates.actionTitle, systemImage: "arrow.down.circle.fill", action: updates.checkNow)
+                            .buttonStyle(.borderless)
+                            .disabled(!updates.canCheckNow)
+                            .help(updates.sessionActive ? "Finish recording or exporting before updating" : "Review this release")
+                    }
                     SettingsLink { Label("Settings", systemImage: "gearshape") }
                         .buttonStyle(.plain).foregroundStyle(.secondary)
                 }.padding(18)
@@ -211,6 +222,7 @@ struct IntervalPicker: View {
 
 struct Preferences: View {
     @Bindable var monitor: Monitor
+    let updates: SoftwareUpdates
     @AppStorage("disableInference") var disableInference = false
     @AppStorage("animateFans") var animateFans = true
     @AppStorage("animate") var animate = true
@@ -276,6 +288,33 @@ struct Preferences: View {
                     Text("Fahrenheit").tag(true)
                 }
             }
+            Section("Software Update") {
+                Toggle("Automatically check for updates", isOn: Binding(
+                    get: { updates.automatic }, set: updates.setAutomatic
+                )).disabled(!updates.ready)
+                    .accessibilityIdentifier("automaticUpdateChecks")
+                HStack {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Powerline \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                        if let date = updates.lastCheck {
+                            Text("Last checked \(date.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Button(updates.actionTitle, action: updates.checkNow)
+                        .disabled(!updates.canCheckNow)
+                        .accessibilityIdentifier("checkForUpdates")
+                }
+                if let issue = updates.startupError {
+                    Text(issue).font(.callout).foregroundStyle(.orange)
+                } else if updates.sessionActive {
+                    Text("Finish recording or exporting before updating.").font(.callout).foregroundStyle(.secondary)
+                } else {
+                    Text("Automatic checks look for new releases on GitHub daily. You choose when to download and install.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
             Section("Privacy") {
                 Toggle("Record model history", isOn: $monitor.recordModels)
                     .accessibilityIdentifier("recordModelHistory")
@@ -299,6 +338,7 @@ struct Preferences: View {
 
 struct QuickView: View {
     let monitor: Monitor
+    let updates: SoftwareUpdates
     @Environment(\.openWindow) var openWindow
     @Environment(\.dismiss) var dismiss
     @Environment(\.openSettings) var openSettings
@@ -373,11 +413,26 @@ struct QuickView: View {
                 }.buttonStyle(.plain).accessibilityIdentifier("openBatterySettings")
             }
             Divider()
+            if updates.availableVersion != nil {
+                Button(updates.actionTitle, systemImage: "arrow.down.circle.fill") {
+                    dismiss()
+                    updates.checkNow()
+                }.disabled(!updates.canCheckNow)
+                    .accessibilityIdentifier("menuUpdateAvailable")
+            }
             HStack {
                 Button("Open Powerline", systemImage: "macwindow", action: open)
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("openPowerline")
                 Spacer()
+                if updates.availableVersion == nil {
+                    Button("Check for Updates…", systemImage: "arrow.down.circle") {
+                        dismiss()
+                        updates.checkNow()
+                    }.labelStyle(.iconOnly).disabled(!updates.canCheckNow)
+                        .help(updates.sessionActive ? "Finish recording or exporting before updating" : "Check for Updates…")
+                        .accessibilityIdentifier("menuCheckForUpdates")
+                }
                 Button("Powerline Settings", systemImage: "gearshape") {
                     dismiss()
                     NSApp.activate()
@@ -390,6 +445,7 @@ struct QuickView: View {
 }
 
 @MainActor final class PowerlineDelegate: NSObject, NSApplicationDelegate, ObservableObject {
+    let updates = SoftwareUpdates(sessions: Monitor.shared.sessions)
     @Published private(set) var reopenRequest = 0
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -422,6 +478,7 @@ struct QuickView: View {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Monitor.shared.start()
+        updates.start()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
